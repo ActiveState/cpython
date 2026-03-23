@@ -115,6 +115,45 @@ class BinASCIITest(unittest.TestCase):
         # empty strings. TBD: shouldn't it raise an exception instead ?
         self.assertEqual(binascii.a2b_base64(self.type2test(fillers)), b'')
 
+    def test_base64_excess_data(self):
+        # gh-145264 (3.9 port, no strict mode): data after a padded quad is
+        # decoded, and "=" before the end of the data is ignored, as RFC 4648
+        # section 3.3 allows.  The expected results are upstream's
+        # non-strict results.
+        def check(data, expected):
+            self.assertEqual(binascii.a2b_base64(self.type2test(data)),
+                             expected)
+
+        check(b'ab===', b'i')
+        check(b'ab====', b'i')
+        check(b'ab==:', b'i')
+        check(b'abc=a', b'i\xb7\x1a')
+        check(b'abc=:', b'i\xb7')
+        check(b'ab==\n', b'i')
+        check(b'abc==', b'i\xb7')
+        check(b'abc===', b'i\xb7')
+        check(b'abc====', b'i\xb7')
+        check(b'abc=====', b'i\xb7')
+        check(b'\nab==', b'i')
+        check(b'ab:(){:|:&};:==', b'i')
+        check(b'a\nb==', b'i')
+        check(b'a\x00b==', b'i')
+        check(b'=', b'')
+        check(b'==', b'')
+        check(b'===', b'')
+        check(b'====', b'')
+        check(b'=====', b'')
+        check(b'ab=c=', b'i\xb7')
+        check(b'ab=ab==', b'i\xb6\x9b')
+        check(b'abcd=', b'i\xb7\x1d')
+        check(b'abcd==', b'i\xb7\x1d')
+        check(b'abcd===', b'i\xb7\x1d')
+        check(b'abcd====', b'i\xb7\x1d')
+        check(b'abcd=====', b'i\xb7\x1d')
+        check(b'ab==c=', b'i\xb7')
+        check(b'ab==cd', b'i\xb7\x1d')
+        check(b'abc=d', b'i\xb7\x1d')
+
     def test_base64errors(self):
         # Test base64 with invalid padding
         def assertIncorrectPadding(data):
