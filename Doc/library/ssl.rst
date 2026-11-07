@@ -435,7 +435,8 @@ Certificate handling
    same format as used for the same parameter in
    :meth:`SSLContext.wrap_socket`.  The call will attempt to validate the
    server certificate against that set of root certificates, and will fail
-   if the validation attempt fails.
+   if the validation attempt fails or the certificate hostname does not match
+   the server hostname.
 
    .. versionchanged:: 3.3
       This function is now IPv6-compatible.
@@ -443,6 +444,11 @@ Certificate handling
    .. versionchanged:: 3.5
       The default *ssl_version* is changed from :data:`PROTOCOL_SSLv3` to
       :data:`PROTOCOL_TLS` for maximum compatibility with modern servers.
+
+   .. versionchanged:: 3.9.25.5
+      The function now raises :exc:`SSLCertVerificationError` if *ca_certs* is
+      specified but the certificate hostname does not match the server
+      hostname.
 
 .. function:: DER_cert_to_PEM_cert(DER_cert_bytes)
 
