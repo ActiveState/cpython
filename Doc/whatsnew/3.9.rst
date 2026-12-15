@@ -2032,6 +2032,15 @@ Core
 * Fixed a buffer overflow in ``_Py_wrealpath()`` for paths longer than
   ``MAXPATHLEN``.  (Backport of :gh:`42400`.)
 
+ensurepip
+---------
+
+* The bundled setuptools is upgraded to 82.0.1.post2, the ActiveState
+  security release of setuptools 82.0.1 (the last setuptools that supports
+  Python 3.9).  It adds the fixes for GHSA-xmj3-9gf7-h52w and
+  GHSA-grgh-hr87-3jpw from upstream 84.1.0.  The bundled pip stays at
+  ActiveState 26.0.1.post3, the newest pip for Python 3.9.
+
 pyexpat
 -------
 

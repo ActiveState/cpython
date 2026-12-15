@@ -11,7 +11,7 @@ from . import _bundled
 
 
 __all__ = ["version", "bootstrap"]
-_SETUPTOOLS_VERSION = "82.0.1.post1"
+_SETUPTOOLS_VERSION = "82.0.1.post2"
 _PIP_VERSION = "26.0.1.post3"
 _PROJECTS = [
     ("setuptools", _SETUPTOOLS_VERSION, "py3"),
