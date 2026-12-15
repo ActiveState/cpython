@@ -2040,3 +2040,17 @@ pyexpat
   CVE-2026-128241 and CVE-2026-134703).  Builds that use a system or
   ActiveState Expat library need that library at 2.11.0 or later for these
   fixes.  (Backport of :gh:`161192` and :gh:`162493`.)
+
+Known limitations
+-----------------
+
+* :gh:`160499` is not fixed in 3.9.25.5.  An :mod:`asyncio` TLS server or
+  client can buffer the replies OpenSSL generates (such as alerts) without
+  limit when the peer keeps sending but stops reading, and the process's
+  memory grows until it fails.  Upstream's fix pauses reading in the TLS
+  protocol rewritten in Python 3.11; 3.9's :mod:`asyncio` TLS implementation
+  has no read throttling to pause, so the fix does not apply without porting
+  that rewrite.  Plain :mod:`ssl` sockets and the blocking clients built on
+  them (:mod:`http.client`, :mod:`urllib.request`) are not affected.
+  Applications that serve TLS with :mod:`asyncio` to untrusted peers should
+  limit each connection's lifetime or memory.
