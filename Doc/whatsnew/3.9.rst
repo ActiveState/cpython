@@ -1894,3 +1894,30 @@ Build Changes
   ``XML_SetAllocTrackerMaximumAmplification``), so every function of the
   bundled Expat carries the ``PyExpat_`` prefix and cannot clash with
   another copy of Expat loaded in the same process.
+
+
+Notable changes in 3.9.25.5
+===========================
+
+This is an ActiveState release of the 3.9 line, on top of 3.9.25.4.
+
+http.cookies
+------------
+
+* :meth:`http.cookies.Morsel.js_output` now base64-encodes the cookie
+  string and has the generated script decode it with ``atob()``.  Before, it
+  only escaped double quotes, so a cookie value could break out of the
+  JavaScript string literal and inject script (CVE-2026-6019).  The cookie
+  the browser receives is unchanged; only the generated ``<script>`` text
+  differs.  (Backport of :gh:`90309`.)
+
+base64
+------
+
+* Added the upstream tests that pin down how :func:`base64.b64decode`,
+  :func:`base64.urlsafe_b64decode` and :func:`base64.standard_b64decode`
+  treat characters outside the chosen alphabet (CVE-2025-12781).  As on
+  3.13 and 3.14, decoding behaviour is unchanged: with an alternative
+  alphabet, the standard ``+`` and ``/`` characters are still accepted, even
+  with ``validate=True``.  Code that must reject them should check its input
+  before decoding.  (Backport of :gh:`125346` tests.)
