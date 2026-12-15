@@ -1900,8 +1900,10 @@ Notable changes in 3.9.25.5
 ===========================
 
 This is an ActiveState release of the 3.9 line, on top of 3.9.25.4.  It
-carries every upstream security fix from the 3.12, 3.13 and 3.14 branches
-(up to 2026-12-15) that applies to 3.9.
+carries the upstream security fixes from the 3.12, 3.13 and 3.14 branches
+and main, up to 2026-12-15, that apply to 3.9.  The asyncio TLS fix
+(:gh:`160499`) is not included: it depends on the 3.11 rewrite of the
+asyncio SSL transport.
 
 http.cookies
 ------------
@@ -1956,6 +1958,14 @@ socket
 * :func:`socket.getaddrinfo` raises :exc:`ValueError` when *host* or *port*
   contains a null character, instead of silently truncating it
   (CVE-2026-116566).  (Backport of :gh:`160898`.)
+
+ssl
+---
+
+* :func:`ssl.get_server_certificate` checks that the certificate matches
+  the server hostname when *ca_certs* is given, and raises
+  :exc:`~ssl.SSLCertVerificationError` if it does not (CVE-2026-19552).
+  (Backport of :gh:`161503`.)
 
 base64 and binascii
 -------------------
