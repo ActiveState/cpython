@@ -1904,12 +1904,13 @@ This is an ActiveState release of the 3.9 line, on top of 3.9.25.4.
 http.cookies
 ------------
 
-* :meth:`http.cookies.Morsel.js_output` now base64-encodes the cookie
-  string and has the generated script decode it with ``atob()``.  Before, it
-  only escaped double quotes, so a cookie value could break out of the
-  JavaScript string literal and inject script (CVE-2026-6019).  The cookie
-  the browser receives is unchanged; only the generated ``<script>`` text
-  differs.  (Backport of :gh:`90309`.)
+* :meth:`http.cookies.Morsel.js_output` now percent-encodes the cookie
+  string as UTF-8 and has the generated script decode it with
+  ``decodeURIComponent()``.  Before, it only escaped double quotes, so a
+  cookie value could break out of the JavaScript string literal and inject
+  script (CVE-2026-6019).  The cookie the browser receives is unchanged,
+  including non-ASCII text; only the generated ``<script>`` text differs.
+  (Backport of :gh:`90309` and its follow-up :gh:`149144`.)
 
 base64
 ------
