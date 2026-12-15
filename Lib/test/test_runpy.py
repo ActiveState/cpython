@@ -859,6 +859,16 @@ class MiscTests(unittest.TestCase):
             runpy._remove_sys_path0()
             self.assertEqual(sys.path, expected)
 
+        # 3.9 has no sys._stdlib_dir: the os module's directory stands in
+        stdlib_dir = os.path.dirname(os.__file__)
+        sys_path = ['', stdlib_dir, OTHER_PATH]
+        expected = sys_path.copy()
+        self.assertFalse(hasattr(sys, '_stdlib_dir'))
+        with support.swap_attr(sys, '_path0', stdlib_dir), \
+             support.swap_attr(sys, 'path', sys_path):
+            runpy._remove_sys_path0()
+            self.assertEqual(sys.path, expected)
+
         # Do nothing if sys._path0 is None
         sys_path = ['', STDLIB_PATH, OTHER_PATH]
         expected = sys_path.copy()
