@@ -805,10 +805,15 @@ PyObject* pysqlite_cursor_fetchmany(pysqlite_Cursor* self, PyObject* args, PyObj
 
     PyObject* row;
     PyObject* list;
-    int maxrows = self->arraysize;
-    int counter = 0;
+    size_t maxrows = self->arraysize;
 
-    if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|i:fetchmany", kwlist, &maxrows)) {
+    if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|O&:fetchmany", kwlist,
+                                     _PyLong_Size_t_Converter, &maxrows)) {
+        return NULL;
+    }
+    if (maxrows > (size_t)UINT32_MAX) {
+        PyErr_SetString(PyExc_OverflowError,
+                        "Python int too large for C uint32_t");
         return NULL;
     }
 
@@ -817,16 +822,13 @@ PyObject* pysqlite_cursor_fetchmany(pysqlite_Cursor* self, PyObject* args, PyObj
         return NULL;
     }
 
-    while ((row = pysqlite_cursor_iternext(self))) {
-        if (PyList_Append(list, row) < 0) {
-            Py_DECREF(row);
-            break;
-        }
+    while (maxrows > 0 && (row = pysqlite_cursor_iternext(self))) {
+        int rc = PyList_Append(list, row);
         Py_DECREF(row);
-
-        if (++counter == maxrows) {
+        if (rc < 0) {
             break;
         }
+        maxrows--;
     }
 
     if (PyErr_Occurred()) {
@@ -916,11 +918,43 @@ static PyMethodDef cursor_methods[] = {
     {NULL, NULL}
 };
 
+static PyObject *
+pysqlite_cursor_arraysize_get(pysqlite_Cursor *self, void *Py_UNUSED(closure))
+{
+    return PyLong_FromSize_t(self->arraysize);
+}
+
+static int
+pysqlite_cursor_arraysize_set(pysqlite_Cursor *self, PyObject *value,
+                              void *Py_UNUSED(closure))
+{
+    size_t converted;
+    if (value == NULL) {
+        PyErr_SetString(PyExc_TypeError, "can't delete numeric/char attribute");
+        return -1;
+    }
+    if (!_PyLong_Size_t_Converter(value, &converted)) {
+        return -1;
+    }
+    if (converted > (size_t)UINT32_MAX) {
+        PyErr_SetString(PyExc_OverflowError,
+                        "Python int too large to convert to C uint32_t");
+        return -1;
+    }
+    self->arraysize = (uint32_t)converted;
+    return 0;
+}
+
+static PyGetSetDef cursor_getsets[] = {
+    {"arraysize", (getter)pysqlite_cursor_arraysize_get,
+     (setter)pysqlite_cursor_arraysize_set, NULL, NULL},
+    {NULL},
+};
+
 static struct PyMemberDef cursor_members[] =
 {
     {"connection", T_OBJECT, offsetof(pysqlite_Cursor, connection), READONLY},
     {"description", T_OBJECT, offsetof(pysqlite_Cursor, description), READONLY},
-    {"arraysize", T_INT, offsetof(pysqlite_Cursor, arraysize), 0},
     {"lastrowid", T_OBJECT, offsetof(pysqlite_Cursor, lastrowid), READONLY},
     {"rowcount", T_LONG, offsetof(pysqlite_Cursor, rowcount), READONLY},
     {"row_factory", T_OBJECT, offsetof(pysqlite_Cursor, row_factory), 0},
@@ -960,7 +994,7 @@ PyTypeObject pysqlite_CursorType = {
         (iternextfunc)pysqlite_cursor_iternext,         /* tp_iternext */
         cursor_methods,                                 /* tp_methods */
         cursor_members,                                 /* tp_members */
-        0,                                              /* tp_getset */
+        cursor_getsets,                                 /* tp_getset */
         0,                                              /* tp_base */
         0,                                              /* tp_dict */
         0,                                              /* tp_descr_get */
