@@ -163,7 +163,7 @@ Morsel Objects
    .. versionchanged:: 3.8
       Added support for the :attr:`samesite` attribute.
 
-   .. versionchanged:: next
+   .. versionchanged:: 3.9.25.5
       :meth:`!__setitem__` and :meth:`!__ior__` now raise :exc:`CookieError` if
       a value string for any attribute except :attr:`comment` contains the
       reserved separator character ``;``. (If :attr:`comment` contains ``;``
@@ -227,7 +227,7 @@ Morsel Objects
    .. versionchanged:: 3.5
       an error is raised for invalid keys.
 
-   .. versionchanged:: next
+   .. versionchanged:: 3.9.25.5
       :exc:`CookieError` is now raised if a value string for any attribute
       except :attr:`comment` contains the reserved separator character ``;``.
       (If :attr:`comment` contains ``;`` it will be escaped in the output.)
@@ -245,7 +245,7 @@ Morsel Objects
    Raise an error if key is not a valid :rfc:`2109` attribute, otherwise
    behave the same as :meth:`dict.setdefault`.
 
-   .. versionchanged:: next
+   .. versionchanged:: 3.9.25.5
       :exc:`CookieError` is now raised if the value string for any attribute
       except :attr:`comment` contains the reserved separator character ``;``.
       (If :attr:`comment` contains ``;`` it will be escaped in the output.)
