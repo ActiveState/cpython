@@ -49,6 +49,7 @@
 #define XML_FreeContentModel            PyExpat_XML_FreeContentModel
 #define XML_GetBase                     PyExpat_XML_GetBase
 #define XML_GetBuffer                   PyExpat_XML_GetBuffer
+#define XML_GetBuffer64                 PyExpat_XML_GetBuffer64
 #define XML_GetCurrentByteCount         PyExpat_XML_GetCurrentByteCount
 #define XML_GetCurrentByteCount64       PyExpat_XML_GetCurrentByteCount64
 #define XML_GetCurrentByteIndex         PyExpat_XML_GetCurrentByteIndex
@@ -79,7 +80,9 @@
 #define XML_MemMalloc                   PyExpat_XML_MemMalloc
 #define XML_MemRealloc                  PyExpat_XML_MemRealloc
 #define XML_Parse                       PyExpat_XML_Parse
+#define XML_Parse64                     PyExpat_XML_Parse64
 #define XML_ParseBuffer                 PyExpat_XML_ParseBuffer
+#define XML_ParseBuffer64               PyExpat_XML_ParseBuffer64
 #define XML_ParserCreate                PyExpat_XML_ParserCreate
 #define XML_ParserCreate_MM             PyExpat_XML_ParserCreate_MM
 #define XML_ParserCreateNS              PyExpat_XML_ParserCreateNS
@@ -139,6 +142,19 @@
 #define XML_UseParserAsHandlerArg       PyExpat_XML_UseParserAsHandlerArg
 #define XmlUtf16Encode                  PyExpat_XmlUtf16Encode
 #define XmlUtf8Encode                   PyExpat_XmlUtf8Encode
+
+/* 3.9.25.x: Expat-internal globals that are not part of the XML_ API.
+ * Renamed so a static libpython does not export them unprefixed. */
+#define XmlGetUtf16BigEndianEncoding    PyExpat_XmlGetUtf16BigEndianEncoding
+#define XmlGetUtf16BigEndianEncodingNS  PyExpat_XmlGetUtf16BigEndianEncodingNS
+#define XmlGetUtf16LittleEndianEncoding PyExpat_XmlGetUtf16LittleEndianEncoding
+#define XmlGetUtf16LittleEndianEncodingNS PyExpat_XmlGetUtf16LittleEndianEncodingNS
+#define _INTERNAL_trim_to_complete_utf8_characters PyExpat__INTERNAL_trim_to_complete_utf8_characters
+#define g_reparseDeferralEnabledDefault PyExpat_g_reparseDeferralEnabledDefault
+#define xcscmp                          PyExpat_xcscmp
+#define xcslen                          PyExpat_xcslen
+#define xcsncmp                         PyExpat_xcsncmp
+#define xcsnstr                         PyExpat_xcsnstr
 
 
 #endif /* !PYEXPATNS_H */

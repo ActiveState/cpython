@@ -1700,6 +1700,7 @@ class PyBuildExt(build_ext):
                              'expat/xmltok.c']
             expat_depends = ['expat/ascii.h',
                              'expat/asciitab.h',
+                             'expat/entities.h',
                              'expat/expat.h',
                              'expat/expat_config.h',
                              'expat/expat_external.h',
