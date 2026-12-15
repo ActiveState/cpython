@@ -1998,6 +1998,15 @@ tarfile, zipfile and gzip
   library modules (CVE-2026-115791).  The new :data:`sys._path0` records
   the path added at startup.  (Backport of :gh:`161705`.)
 
+sqlite3
+-------
+
+* :meth:`sqlite3.Cursor.fetchmany` now returns no rows when *size* is ``0``;
+  before, ``0`` or a negative *size* returned every remaining row.  Negative
+  values for *size* and for :attr:`sqlite3.Cursor.arraysize` raise
+  :exc:`ValueError`, and values above 2**32-1 raise :exc:`OverflowError`.
+  (Backport of :gh:`139283`.)
+
 os.path and shutil
 ------------------
 
