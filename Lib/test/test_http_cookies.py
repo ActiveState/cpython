@@ -1,10 +1,10 @@
 # Simple test suite for http/cookies.py
-
 import copy
 from test.support import run_unittest, run_doctest
 import unittest
 from http import cookies
 import pickle
+import urllib.parse
 from test import support
 
 
@@ -106,17 +106,19 @@ class CookieTests(unittest.TestCase):
 
         self.assertEqual(C.output(['path']),
             'Set-Cookie: Customer="WILE_E_COYOTE"; Path=/acme')
-        self.assertEqual(C.js_output(), r"""
+        cookie_encoded = urllib.parse.quote('Customer="WILE_E_COYOTE"; Path=/acme; Version=1', safe='', encoding='utf-8')
+        self.assertEqual(C.js_output(), fr"""
         <script type="text/javascript">
         <!-- begin hiding
-        document.cookie = "Customer=\"WILE_E_COYOTE\"; Path=/acme; Version=1";
+        document.cookie = decodeURIComponent("{cookie_encoded}");
         // end hiding -->
         </script>
         """)
-        self.assertEqual(C.js_output(['path']), r"""
+        cookie_encoded = urllib.parse.quote('Customer="WILE_E_COYOTE"; Path=/acme', safe='', encoding='utf-8')
+        self.assertEqual(C.js_output(['path']), fr"""
         <script type="text/javascript">
         <!-- begin hiding
-        document.cookie = "Customer=\"WILE_E_COYOTE\"; Path=/acme";
+        document.cookie = decodeURIComponent("{cookie_encoded}");
         // end hiding -->
         </script>
         """)
@@ -213,17 +215,19 @@ class CookieTests(unittest.TestCase):
 
         self.assertEqual(C.output(['path']),
                          'Set-Cookie: Customer="WILE_E_COYOTE"; Path=/acme')
-        self.assertEqual(C.js_output(), r"""
+        expected_encoded_cookie = urllib.parse.quote('Customer=\"WILE_E_COYOTE\"; Path=/acme; Version=1', safe='', encoding='utf-8')
+        self.assertEqual(C.js_output(), fr"""
         <script type="text/javascript">
         <!-- begin hiding
-        document.cookie = "Customer=\"WILE_E_COYOTE\"; Path=/acme; Version=1";
+        document.cookie = decodeURIComponent("{expected_encoded_cookie}");
         // end hiding -->
         </script>
         """)
-        self.assertEqual(C.js_output(['path']), r"""
+        expected_encoded_cookie = urllib.parse.quote('Customer=\"WILE_E_COYOTE\"; Path=/acme', safe='', encoding='utf-8')
+        self.assertEqual(C.js_output(['path']), fr"""
         <script type="text/javascript">
         <!-- begin hiding
-        document.cookie = "Customer=\"WILE_E_COYOTE\"; Path=/acme";
+        document.cookie = decodeURIComponent("{expected_encoded_cookie}");
         // end hiding -->
         </script>
         """)
@@ -314,13 +318,17 @@ class MorselTests(unittest.TestCase):
             self.assertEqual(
                 M.output(),
                 "Set-Cookie: %s=%s; Path=/foo" % (i, "%s_coded_val" % i))
+            expected_encoded_cookie = urllib.parse.quote(
+                "%s=%s; Path=/foo" % (i, "%s_coded_val" % i),
+                safe='', encoding='utf-8',
+            )
             expected_js_output = """
         <script type="text/javascript">
         <!-- begin hiding
-        document.cookie = "%s=%s; Path=/foo";
+        document.cookie = decodeURIComponent("%s");
         // end hiding -->
         </script>
-        """ % (i, "%s_coded_val" % i)
+        """ % (expected_encoded_cookie,)
             self.assertEqual(M.js_output(), expected_js_output)
         for i in ["foo bar", "foo@bar"]:
             # Try some illegal characters
@@ -560,6 +568,30 @@ class MorselTests(unittest.TestCase):
                 morsel |= {"path": c0}
             with self.assertRaises(cookies.CookieError):
                 morsel |= {c0: "val"}
+
+    def test_no_semicolons_in_attribute_values(self):
+        for attrkey, attrname in cookies.Morsel._reserved.items():
+            if attrname == "Comment":
+                continue
+            with self.subTest(attrkey=attrkey, attrname=attrname):
+                morsel = cookies.Morsel()
+                with self.assertRaises(cookies.CookieError):
+                    morsel[attrkey] = "foo; SameSite=none"
+                with self.assertRaises(cookies.CookieError):
+                    morsel.setdefault(attrkey, "foo; SameSite=none")
+                with self.assertRaises(cookies.CookieError):
+                    morsel.update({attrkey: "foo; SameSite=none"})
+                with self.assertRaises(cookies.CookieError):
+                    morsel |= {attrkey: "foo; SameSite=none"}
+
+    def test_semicolon_escaped_in_comment(self):
+        morsel = cookies.Morsel()
+        morsel.set("key", "value", "coded")
+        morsel["comment"] = "foo;SameSite=none;Domain=example.com"
+        self.assertEqual(
+            morsel.OutputString(),
+            r'key=coded; Comment="foo\073SameSite=none\073Domain=example.com"',
+        )
 
     def test_control_characters_output(self):
         # Tests that even if the internals of Morsel are modified

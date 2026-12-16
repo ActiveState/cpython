@@ -1106,6 +1106,26 @@ always available.
       :data:`sys.path`.
 
 
+.. data:: _path0
+
+   Path prepended to :data:`sys.path` at Python startup:
+
+   * Current directory if running a module
+     with ``python -m module`` command line.
+   * Script's directory if running a script
+     with ``python script.py``.
+   * The zip file or directory itself if running one that contains a
+     ``__main__.py`` file, with ``python archive.zip``.
+   * Otherwise an empty string, which means the current working directory,
+     for ``python -c code`` or ``python`` (REPL) command line.
+
+   If the :option:`-I` command line option is used, :data:`sys._path0` is
+   ``None`` and :data:`sys.path` is left unchanged, except when running a
+   zip file or directory, which is still prepended.
+
+   .. versionadded:: 3.9.25.5
+
+
 .. data:: path_hooks
 
     A list of callables that take a path argument to try to create a

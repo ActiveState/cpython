@@ -726,6 +726,9 @@ Cursor Objects
       If the *size* parameter is used, then it is best for it to retain the same
       value from one :meth:`fetchmany` call to the next.
 
+      .. versionchanged:: 3.9.25.5
+         Negative *size* values are rejected by raising :exc:`ValueError`.
+
    .. method:: fetchall()
 
       Fetches all (remaining) rows of a query result, returning a list.  Note that
@@ -784,6 +787,9 @@ Cursor Objects
 
       Read/write attribute that controls the number of rows returned by :meth:`fetchmany`.
       The default value is 1 which means a single row would be fetched per call.
+
+      .. versionchanged:: 3.9.25.5
+         Negative values are rejected by raising :exc:`ValueError`.
 
    .. attribute:: description
 

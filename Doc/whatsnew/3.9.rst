@@ -1894,3 +1894,186 @@ Build Changes
   ``XML_SetAllocTrackerMaximumAmplification``), so every function of the
   bundled Expat carries the ``PyExpat_`` prefix and cannot clash with
   another copy of Expat loaded in the same process.
+
+
+Notable changes in 3.9.25.5
+===========================
+
+This is an ActiveState release of the 3.9 line, on top of 3.9.25.4.  It
+carries the upstream security fixes from the 3.12, 3.13 and 3.14 branches
+and main, up to 2026-12-15, that apply to 3.9, except the two listed under
+`Known limitations`_ (:gh:`160499` and :gh:`151544`).
+
+http.cookies
+------------
+
+* :meth:`http.cookies.Morsel.js_output` now percent-encodes the cookie
+  string as UTF-8 and has the generated script decode it with
+  ``decodeURIComponent()``.  Before, it only escaped double quotes, so a
+  cookie value could break out of the JavaScript string literal and inject
+  script (CVE-2026-6019).  The cookie the browser receives is unchanged,
+  including non-ASCII text; only the generated ``<script>`` text differs.
+  (Backport of :gh:`90309` and its follow-up :gh:`149144`.)
+* Setting any :class:`~http.cookies.Morsel` attribute except ``comment``
+  to a value that contains ``;`` now raises
+  :exc:`~http.cookies.CookieError`, so an attribute value can no longer
+  inject further attributes into the ``Set-Cookie`` header
+  (CVE-2026-16052).  (Backport of :gh:`161707`.)
+
+http.cookiejar
+--------------
+
+* :class:`~http.cookiejar.CookieJar` now checks the cookie policy before
+  deleting a stored cookie because a response set it with an expiry date in
+  the past, so an unrelated host can no longer delete another domain's
+  cookie (CVE-2026-124249).  (Backport of :gh:`161569`.)
+
+http.client
+-----------
+
+* :class:`~http.client.HTTPResponse` raises
+  :exc:`~http.client.HTTPException` when a response carries several
+  different ``Content-Length`` values (CVE-2026-147483).  (Backport of
+  :gh:`163335`.)
+
+urllib.request
+--------------
+
+* :class:`~urllib.request.ProxyBasicAuthHandler` and
+  :class:`~urllib.request.ProxyDigestAuthHandler` no longer send
+  credentials in answer to a ``407`` from a server that is not a proxy.
+  (Backport of :gh:`158907`.)
+
+imaplib
+-------
+
+* :meth:`imaplib.IMAP4.starttls` discards untagged responses received
+  before STARTTLS, so they are not treated as if they had arrived over TLS
+  (CVE-2026-115559).  (Backport of :gh:`160369`.)
+
+socket
+------
+
+* :func:`socket.getaddrinfo` raises :exc:`ValueError` when *host* or *port*
+  contains a null character, instead of silently truncating it
+  (CVE-2026-116566).  (Backport of :gh:`160898`.)
+
+ssl
+---
+
+* :func:`ssl.get_server_certificate` checks that the certificate matches
+  the server hostname when *ca_certs* is given, and raises
+  :exc:`~ssl.SSLCertVerificationError` if it does not (CVE-2026-19552).
+  (Backport of :gh:`161503`.)
+
+base64 and binascii
+-------------------
+
+* :func:`binascii.a2b_base64` and the :mod:`base64` decoders no longer stop
+  at the first padded quad and ignore what follows.  As RFC 4648 allows,
+  ``=`` before the end of the data is skipped and decoding continues
+  (CVE-2026-3446).  Input that used to decode with trailing data silently
+  dropped can now decode to more bytes or raise
+  :exc:`binascii.Error`.  ``b64decode(..., validate=True)`` still rejects
+  such input before decoding.  (Backport of the non-strict part of
+  :gh:`145264`; 3.9 has no ``strict_mode``.)
+* Added the upstream tests that pin down how :func:`base64.b64decode`,
+  :func:`base64.urlsafe_b64decode` and :func:`base64.standard_b64decode`
+  treat characters outside the chosen alphabet (CVE-2025-12781).  As on
+  3.13 and 3.14, this behaviour is unchanged: with an alternative alphabet,
+  the standard ``+`` and ``/`` characters are still accepted, even with
+  ``validate=True``.  Code that must reject them should check its input
+  before decoding.  (Backport of :gh:`125346` tests.)
+
+tarfile, zipfile and gzip
+-------------------------
+
+* On Windows, the ``'tar'`` and ``'data'`` extraction filters refuse member
+  names and link targets that have a drive but are not absolute, such as
+  ``C:foo``.  (Backport of :gh:`161323`.)
+* The :mod:`gzip`, :mod:`tarfile` and :mod:`zipfile` command line
+  interfaces remove the script or working directory from :data:`sys.path`
+  before they extract anything, so extracted files cannot shadow standard
+  library modules (CVE-2026-115791).  The new :data:`sys._path0` records
+  the path added at startup.  (Backport of :gh:`161705`.)
+
+sqlite3
+-------
+
+* :meth:`sqlite3.Cursor.fetchmany` now returns no rows when *size* is ``0``;
+  before, ``0`` or a negative *size* returned every remaining row.  Negative
+  values for *size* and for :attr:`sqlite3.Cursor.arraysize` raise
+  :exc:`ValueError`, and values above 2**32-1 raise :exc:`OverflowError`.
+  (Backport of :gh:`139283`.)
+
+os.path and shutil
+------------------
+
+* On Windows, :func:`os.path.realpath` resolves a broken relative symbolic
+  link reached through a symbolic link to a directory against the link's
+  real directory.  The :mod:`tarfile` filters rely on it.  (Backport of
+  :gh:`160506`.)
+* :func:`shutil.move` resolves symbolic links when it checks whether the
+  destination is inside the source directory.  (Backport of :gh:`149835`.)
+
+zoneinfo
+--------
+
+* On Windows, :class:`zoneinfo.ZoneInfo` rejects keys in which a component
+  has a drive or root, such as ``America/C:file``, which could open files
+  outside the time zone directories.  (Backport of :gh:`160420`.)
+
+Core
+----
+
+* Fixed a buffer overflow in :class:`bytearray` initialisation from an
+  iterator that resizes the bytearray.  (Backport of :gh:`158928`.)
+* Fixed a buffer overflow in ``_Py_wrealpath()`` for paths longer than
+  ``MAXPATHLEN``.  (Backport of :gh:`42400`.)
+
+ensurepip
+---------
+
+* The bundled setuptools is upgraded to 82.0.1.post2, the ActiveState
+  security release of setuptools 82.0.1 (the last setuptools that supports
+  Python 3.9).  It adds the fixes for GHSA-xmj3-9gf7-h52w and
+  GHSA-grgh-hr87-3jpw from upstream 84.1.0.  The bundled pip stays at
+  ActiveState 26.0.1.post3, the newest pip for Python 3.9.
+
+pyexpat
+-------
+
+* The bundled Expat is updated to 2.11.0 (CVE-2026-113351,
+  CVE-2026-115506, CVE-2026-117610, CVE-2026-118370, CVE-2026-124317,
+  CVE-2026-128241 and CVE-2026-134703).  Builds that use a system or
+  ActiveState Expat library need that library at 2.11.0 or later for these
+  fixes.  (Backport of :gh:`161192` and :gh:`162493`.)
+
+Known limitations
+-----------------
+
+* :gh:`160499` is not fixed in 3.9.25.5.  An :mod:`asyncio` TLS server or
+  client can buffer the replies OpenSSL generates (such as alerts) without
+  limit when the peer keeps sending but stops reading, and the process's
+  memory grows until it fails.  Upstream's fix pauses reading in the TLS
+  protocol rewritten in Python 3.11; 3.9's :mod:`asyncio` TLS implementation
+  has no read throttling to pause, so the fix does not apply without porting
+  that rewrite.  Plain :mod:`ssl` sockets and the blocking clients built on
+  them (:mod:`http.client`, :mod:`urllib.request`) are not affected.
+  Applications that serve TLS with :mod:`asyncio` to untrusted peers should
+  limit each connection's lifetime or memory.
+* :gh:`151544` (CVE-2026-12003) is not fixed in 3.9.25.5.  On POSIX,
+  Python takes the directory that holds the ``python`` executable for its
+  build directory when that directory contains :file:`Modules/Setup.local`
+  and the source tree's ``Lib`` directory, located from it by the relative
+  source path recorded at build time (``Lib`` beside the executable for a
+  build configured inside its source tree), contains :file:`os.py`.  It
+  then loads the standard library from that ``Lib``, so anyone who can
+  create those files runs code when the interpreter starts without
+  :envvar:`PYTHONHOME`.  Upstream fixed this in the path calculation of
+  Python 3.11 and later (:file:`Modules/getpath.py`).  3.9 computes paths
+  in C, where :file:`Setup.local` is the only landmark for a build
+  directory's prefix, and upstream did not port the fix to 3.10, the last
+  release with that C code.  Windows builds do not use this landmark.  Keep
+  the directory that holds the ``python`` executable, and the directories
+  above it, writable only by trusted users.

@@ -98,6 +98,20 @@ def _validate_tzfile_path(path, _base=_TEST_PATH):
             f"ZoneInfo keys must refer to subdirectories of TZPATH, got: {path}"
         )
 
+    # load_tzdata() joins the last "/"-separated component of the key to the
+    # tzdata package directory on its own.  On Windows a component with a
+    # drive or root, such as "C:\\file" in "America/C:\\file", would replace
+    # that directory instead of being looked up inside it.
+    # (3.9 has no os.path.splitroot(): use splitdrive() and check for a
+    # leading separator.)
+    seps = tuple(sep for sep in (os.path.sep, os.path.altsep) if sep)
+    for component in path.split("/"):
+        drive, rest = os.path.splitdrive(component)
+        if drive or rest.startswith(seps):
+            raise ValueError(
+                f"ZoneInfo keys must not contain drives or roots, got: {path}"
+            )
+
 
 del _TEST_PATH
 

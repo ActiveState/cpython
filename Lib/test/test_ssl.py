@@ -2393,6 +2393,10 @@ class SimpleBackgroundTests(unittest.TestCase):
         # independent test method
         _test_get_server_certificate_fail(self, *self.server_addr)
 
+    def test_get_server_certificate_fail_by_hostname(self):
+        _, port = self.server_addr
+        _test_get_server_certificate_fail(self, socket_helper.HOSTv4, port, SIGNING_CA)
+
     def test_ciphers(self):
         with test_wrap_socket(socket.socket(socket.AF_INET),
                              cert_reqs=ssl.CERT_NONE, ciphers="ALL") as s:
@@ -2560,9 +2564,9 @@ def _test_get_server_certificate(test, host, port, cert=None):
     if support.verbose:
         sys.stdout.write("\nVerified certificate for %s:%s is\n%s\n" % (host, port ,pem))
 
-def _test_get_server_certificate_fail(test, host, port):
+def _test_get_server_certificate_fail(test, host, port, ca_certs=CERTFILE):
     try:
-        pem = ssl.get_server_certificate((host, port), ca_certs=CERTFILE)
+        pem = ssl.get_server_certificate((host, port), ca_certs=ca_certs)
     except ssl.SSLError as x:
         #should fail
         if support.verbose:

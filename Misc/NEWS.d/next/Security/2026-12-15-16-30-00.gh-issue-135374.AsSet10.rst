@@ -1,0 +1,3 @@
+Upgrade the bundled setuptools in :mod:`ensurepip` to 82.0.1.post2, the
+ActiveState security release of setuptools 82.0.1 that adds the fixes for
+GHSA-xmj3-9gf7-h52w and GHSA-grgh-hr87-3jpw (upstream 84.1.0).
