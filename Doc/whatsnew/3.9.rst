@@ -1901,9 +1901,8 @@ Notable changes in 3.9.25.5
 
 This is an ActiveState release of the 3.9 line, on top of 3.9.25.4.  It
 carries the upstream security fixes from the 3.12, 3.13 and 3.14 branches
-and main, up to 2026-12-15, that apply to 3.9.  The asyncio TLS fix
-(:gh:`160499`) is not included: it depends on the 3.11 rewrite of the
-asyncio SSL transport.
+and main, up to 2026-12-15, that apply to 3.9, except the two listed under
+`Known limitations`_ (:gh:`160499` and :gh:`151544`).
 
 http.cookies
 ------------
@@ -2063,3 +2062,18 @@ Known limitations
   them (:mod:`http.client`, :mod:`urllib.request`) are not affected.
   Applications that serve TLS with :mod:`asyncio` to untrusted peers should
   limit each connection's lifetime or memory.
+* :gh:`151544` (CVE-2026-12003) is not fixed in 3.9.25.5.  On POSIX,
+  Python takes the directory that holds the ``python`` executable for its
+  build directory when that directory contains :file:`Modules/Setup.local`
+  and the source tree's ``Lib`` directory, located from it by the relative
+  source path recorded at build time (``Lib`` beside the executable for a
+  build configured inside its source tree), contains :file:`os.py`.  It
+  then loads the standard library from that ``Lib``, so anyone who can
+  create those files runs code when the interpreter starts without
+  :envvar:`PYTHONHOME`.  Upstream fixed this in the path calculation of
+  Python 3.11 and later (:file:`Modules/getpath.py`).  3.9 computes paths
+  in C, where :file:`Setup.local` is the only landmark for a build
+  directory's prefix, and upstream did not port the fix to 3.10, the last
+  release with that C code.  Windows builds do not use this landmark.  Keep
+  the directory that holds the ``python`` executable, and the directories
+  above it, writable only by trusted users.
